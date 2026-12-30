@@ -1,7 +1,7 @@
 import { popularServices, disclaimers } from "@/utils/content";
 import Link from "next/link";
 import Image from "next/image";
-import logo from "@/public/logo.avif";
+import logo from "@/public/logo.webp";
 
 export default function Footer(): React.ReactElement {
   return (

@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import logo from "@/public/logo.avif";
+import logo from "@/public/logo.webp";
 import userIcon from "@/public/user.png";
 import LogoutBtn from "@/components/LogoutBtn";
 

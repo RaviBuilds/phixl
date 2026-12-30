@@ -1,6 +1,6 @@
 "use client";
 import google_logo from "@/public/logo-google.png";
-import logo from "@/public/logo.avif";
+import logo from "@/public/logo.webp";
 import Image from "next/image";
 import { useActionState, useState } from "react";
 import registerAction from "@/actions/registerAction";
