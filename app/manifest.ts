@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Phixl AI | Historical Photo Restoration",
     short_name: "Phixl AI",
-    description: "Restore faded black-and-white photos with artifact-free AI.",
+    description: "Restore old, faded and damaged photos with AI.",
     start_url: "/",
     display: "standalone", // Hides the browser UI when installed on a phone
     background_color: "#050a14",

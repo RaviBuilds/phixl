@@ -1,5 +1,13 @@
 // actions/qualityActions.ts
-"use server";
+//
+// SECURITY: this file is deliberately NOT a "use server" module.
+//
+// Every export of a "use server" file becomes a publicly callable endpoint.
+// These helpers take an arbitrary image URL and spend paid Replicate compute on
+// it, so as server actions they were an unauthenticated cost-exposure hole (and
+// an SSRF-ish fetch primitive). They are only ever called from other server
+// code — restoreAction and lib/restorationPipeline — so a plain server module is
+// both sufficient and safer.
 
 import Replicate from "replicate";
 import {
@@ -77,8 +85,8 @@ export async function detectFaces(imageUrl: string): Promise<FaceDetectionResult
     const out = await runModel(FACE_DETECT_MODEL, { image: imageUrl });
     const faceCount = extractFaceCount(out);
     return { hasFaces: faceCount > 0, faceCount, confident: true };
-  } catch (e: any) {
-    console.error("[detectFaces] failed:", e?.message ?? e);
+  } catch (e: unknown) {
+    console.error("[detectFaces] failed:", e instanceof Error ? e.message : e);
     return { hasFaces: true, faceCount: 1, confident: false };
   }
 }
@@ -92,8 +100,8 @@ export async function getFaceEmbedding(imageUrl: string): Promise<number[] | nul
   try {
     const out = await runModel(FACE_EMBED_MODEL, { image: imageUrl });
     return parseEmbedding(out);
-  } catch (e: any) {
-    console.error("[getFaceEmbedding] failed:", e?.message ?? e);
+  } catch (e: unknown) {
+    console.error("[getFaceEmbedding] failed:", e instanceof Error ? e.message : e);
     return null;
   }
 }
@@ -142,8 +150,8 @@ export async function scoreImageQuality(
     if (!res.ok) return null;
     const buf = Buffer.from(await res.arrayBuffer());
     return await scoreBufferQuality(buf);
-  } catch (e: any) {
-    console.error("[scoreImageQuality] failed:", e?.message ?? e);
+  } catch (e: unknown) {
+    console.error("[scoreImageQuality] failed:", e instanceof Error ? e.message : e);
     return null;
   }
 }

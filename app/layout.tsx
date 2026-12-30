@@ -16,16 +16,22 @@ const geist = Geist({
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://www.phixl.online",
-  ), // Replace with your actual production URL
+  ),
   title: {
-    default: "Phixl AI | Historical Photo Restoration",
+    default: "Phixl AI | Restore Old Photos With AI",
     template: "%s | Phixl AI", // Automatically formats child pages like "Login | Phixl AI"
   },
   description:
-    "Preserving your family history with ethical, artifact-free AI restoration.",
-  
-  keywords: ["photo restoration", "AI photo repair", "historical photos", "fix old photos"],
-  // ---> NEW: Icons Configuration <---
+    "AI photo restoration for old family photographs. Repair scratches, fading and blur — restore one photo free, no account needed.",
+
+  keywords: [
+    "AI photo restoration",
+    "restore old photos",
+    "old photo restoration",
+    "restore damaged photos",
+    "AI photo enhancer",
+  ],
+  // ---> Icons Configuration <---
   icons: {
     icon: [
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
@@ -46,15 +52,15 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Phixl AI - Family Photo Restoration",
+        alt: "Phixl AI — restore old photos with AI",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Phixl AI | Historical Photo Restoration",
+    title: "Phixl AI | Restore Old Photos With AI",
     description:
-      "Preserving your family history with ethical, artifact-free AI.",
+      "Repair scratches, fading and blur in old family photos. Restore one photo free, no account needed.",
     images: ["/og-image.png"],
   },
 };

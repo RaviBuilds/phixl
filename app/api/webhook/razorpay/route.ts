@@ -1,14 +1,26 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-// Initialize Supabase Admin (Bypasses RLS to update credits securely)
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL as string,
-  process.env.SUPABASE_SERVICE_ROLE_KEY as string,
-);
+// Supabase Admin (bypasses RLS to update credits securely).
+// Constructed LAZILY: building the app must not require runtime secrets, and a
+// module-scope client made `next build` fail during page-data collection
+// whenever SUPABASE_SERVICE_ROLE_KEY was absent from the build environment.
+let cachedAdmin: SupabaseClient | null = null;
+
+function getSupabaseAdmin(): SupabaseClient {
+  if (!cachedAdmin) {
+    cachedAdmin = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL as string,
+      process.env.SUPABASE_SERVICE_ROLE_KEY as string,
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    );
+  }
+  return cachedAdmin;
+}
 
 export async function POST(req: Request) {
+  const supabaseAdmin = getSupabaseAdmin();
   try {
     const body = await req.text();
     const signature = req.headers.get("x-razorpay-signature");
@@ -112,8 +124,13 @@ export async function POST(req: Request) {
     }
 
     return new NextResponse("Webhook Processed Successfully", { status: 200 });
-  } catch (error: any) {
-    console.error("Webhook Error:", error.message);
-    return new NextResponse(`Webhook Error: ${error.message}`, { status: 400 });
+  } catch (error: unknown) {
+    // Log the detail server-side; the response stays generic so internal
+    // messages (table names, provider errors) are never echoed back.
+    console.error(
+      "Webhook Error:",
+      error instanceof Error ? error.message : error,
+    );
+    return new NextResponse("Webhook processing failed", { status: 400 });
   }
 }

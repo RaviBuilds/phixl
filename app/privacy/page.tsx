@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Learn how Phixl AI protects your personal information. We guarantee 100% privacy and never train public AI models on your memories.",
+    "How Phixl AI handles your photos: what is stored, what is not, and why we never use your images to train AI models.",
 };
 
 export default function PrivacyPage() {
@@ -32,17 +32,29 @@ export default function PrivacyPage() {
               2. Image Processing, Storage & AI Training
             </h2>
             <p className="leading-relaxed">
-              Your privacy is our highest priority. Uploaded images are
-              temporarily stored securely on our Supabase cloud infrastructure
-              and processed via our AI partners (such as Replicate).
-              <br />
-              <br />
+              Restoration runs on our servers and through our AI processing
+              partner, Replicate. Images are re-encoded during processing, which
+              strips embedded metadata such as EXIF and GPS data.
+            </p>
+            <p className="leading-relaxed mt-4">
+              <strong>Free restorations (no account):</strong> your uploaded
+              photo is processed in memory and passed directly to our AI
+              partner. It is not written to Phixl storage. The finished
+              restoration is stored so that you can download it.
+            </p>
+            <p className="leading-relaxed mt-4">
+              <strong>Signed-in accounts:</strong> your uploads and your
+              restored images are stored on our Supabase infrastructure so they
+              remain available in your gallery. You can delete a restored image
+              from your gallery at any time, which removes both the file and its
+              record. To have the original uploads associated with your account
+              deleted as well, contact us and we will remove them.
+            </p>
+            <p className="leading-relaxed mt-4">
               <strong>
-                We strictly guarantee that your personal family photos are NEVER
-                used to train public or private AI models.
-              </strong>{" "}
-              You have full control over your data and can delete your uploaded
-              and restored images permanently from your dashboard at any time.
+                We do not use your photos to train AI models and we do not sell
+                them.
+              </strong>
             </p>
           </section>
 

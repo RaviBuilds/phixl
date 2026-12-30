@@ -23,8 +23,8 @@ export default function Footer(): React.ReactElement {
               />
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed pr-4">
-              Preserving your family history with ethical, artifact-free AI.
-              Your memories, perfectly restored and strictly private.
+              AI photo restoration for old family photographs. Repair scratches,
+              fading and damage — one restoration free, no account needed.
             </p>
           </div>
 

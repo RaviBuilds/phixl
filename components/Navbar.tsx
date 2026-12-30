@@ -3,12 +3,13 @@
 import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import type { User } from "@supabase/supabase-js";
 import logo from "@/public/logo.avif";
 import userIcon from "@/public/user.png";
 import LogoutBtn from "@/components/LogoutBtn";
 
 interface NavbarProps {
-  user: any;
+  user: User | null;
 }
 
 interface NavItem {
@@ -17,8 +18,8 @@ interface NavItem {
 }
 
 const navMenuItem: NavItem[] = [
-  { menu: "How it workes", link: "/#how-it-works" },
-  { menu: "Features", link: "/#features" },
+  { menu: "Restore free", link: "/#restore" },
+  { menu: "How it works", link: "/#how-it-works" },
   { menu: "Pricing", link: "/#pricing" },
   { menu: "FAQ", link: "/#faq" },
 ];
