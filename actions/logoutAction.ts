@@ -1,18 +1,20 @@
-"use server"
+"use server";
+
 import { createClient } from "@/utils/supabase/server";
-import { redirect } from 'next/navigation';
+import { redirect } from "next/navigation";
 
-export default async function logoutAction(prevState: any) {
-  const supabase = await createClient();
+interface LogoutState {
+  error: string | null;
+  success: null;
+}
+
+export default async function logoutAction(_prevState: LogoutState): Promise<LogoutState> {
   try {
+    const supabase = await createClient();
     const { error } = await supabase.auth.signOut();
-
-    if(error)
-    {
-       return { error: error.message, success: null }; 
-    }
-  } catch (error:any) {
-    return { error: error.message, success: null };
+    if (error) return { error: "Could not log out. Please try again.", success: null };
+  } catch {
+    return { error: "Could not log out. Please try again.", success: null };
   }
   redirect("/");
 }

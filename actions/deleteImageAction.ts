@@ -1,54 +1,49 @@
 "use server";
 
 import { createClient } from "@/utils/supabase/server";
-import { revalidatePath } from "next/cache"; // Moved here!
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { revalidatePath } from "next/cache";
 
-interface deleteImageParam {
-  id: string;
-  publicUrl: string;
-  imagePath: string;
-}
-
-export const deleteImageAction = async ({
-  id,
-  publicUrl,
-  imagePath,
-}: deleteImageParam) => {
+/**
+ * Delete one of the caller's restored photos.
+ *
+ * The storage path is read from the database row, never from the browser, so a
+ * caller cannot use this to delete somebody else's file.
+ */
+export async function deleteImageAction({ id }: { id: string }) {
   try {
     const supabase = await createClient();
-
-    // 1. Verify the user is securely logged in
     const {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) throw new Error("Unauthorized");
 
-    // 2. Delete from the DB table using the Primary Key AND the user ID for security
-    const { error: deleteError } = await supabase
+    const admin = getSupabaseAdmin();
+
+    const { data: row, error: findError } = await admin
+      .from("restorations")
+      .select("id, image_url")
+      .eq("id", String(id))
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (findError || !row) throw new Error("Not found");
+
+    const { error: storageError } = await admin.storage
+      .from("restored_images")
+      .remove([row.image_url]);
+    if (storageError) throw new Error(storageError.message);
+
+    const { error: deleteError } = await admin
       .from("restorations")
       .delete()
-      .eq("id", id)
+      .eq("id", row.id)
       .eq("user_id", user.id);
+    if (deleteError) throw new Error(deleteError.message);
 
-    if (deleteError) {
-      throw new Error(deleteError.message);
-    }
-
-    // 3. If DB table operation is successful, delete the physical file from storage
-    const { error: storageError } = await supabase.storage
-      .from("restored_images")
-      .remove([imagePath]); // No need for template literals if it is already a string
-
-    if (storageError) {
-      throw new Error(storageError.message);
-    }
-
-    // 4. Purge the cache so the Next.js frontend updates instantly
     revalidatePath("/dashboard", "layout");
-
-    return { success: true, data: null };
-  } catch (error: any) {
-    console.error("Delete Action Error:", error.message);
-    return { success: false, data: null };
+    return { success: true };
+  } catch (error) {
+    console.error("Delete Action Error:", error instanceof Error ? error.message : error);
+    return { success: false };
   }
-};
+}

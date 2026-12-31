@@ -1,46 +1,36 @@
 @import "tailwindcss";
 
 @theme {
+    /* ── Editorial "archive" theme (whole product) ──────────
+       Warm paper, warm near-black ink, ONE accent (oxblood). Used via
+       bg-paper / text-graphite / border-rule etc. See DESIGN.md. */
+    --color-paper: #f5f0e6;
+    --color-paper-2: #ece5d6;
+    --color-paper-3: #e1d8c5;
+    --color-graphite: #1d1a15;
+    --color-graphite-soft: #5a5348;
+    --color-graphite-faint: #6f675a;
+    --color-rule: #d6ccb8;
+    --color-oxblood: #7b2230;
+    --color-oxblood-deep: #5e1824;
+    --color-darkroom: #17130f;
+    --color-darkroom-2: #221d17;
+
+    --font-display: var(--font-instrument), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
     /* ── Typography ───────────────────────────────────────────────
        Geist variable font (loaded in layout.tsx) with a robust
        system fallback stack for zero layout shift. */
     --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system,
         "Segoe UI", Roboto, sans-serif;
 
-    /* ── Brand (kept for backwards-compat across app/dashboard) ──── */
-    --color-red-brand: #c20074;
-    --color-red-brand-light: #ff4ab7;
-    --color-black-background: #050a14;
-
-    /* Refined brand gradient stops — pink → rose, used sparingly. */
-    --color-brand-pink: #ec4899;   /* pink-500  */
-    --color-brand-rose: #fb7185;   /* rose-400  */
-
-    /* ── Linear-inspired surface ladder (deep near-black canvas) ─── */
-    --color-canvas: #060911;       /* page background, faint blue tint */
-    --color-surface-1: #0c1019;    /* one step up — solid panels       */
-    --color-surface-2: #141925;    /* two steps up — featured panels    */
-
-    /* ── Ink scale ───────────────────────────────────────────────── */
-    --color-ink: #f7f8f8;          /* headlines / emphasised body       */
-    --color-ink-muted: #e5e7eb;    /* default paragraph (off-white)     */
-    --color-ink-subtle: #9ca3af;   /* captions / meta                   */
-
-    /* ── Legacy grays (used by other pages — do not remove) ──────── */
-    --color-gray-text: #9ca3af;
-    --color-color-gray: #9ca3af;
-    --color-color-white-low: #cbd5e1;
-    --color-color-white: #e5e7eb;
-    --color-color-white-fresh: #fafafa;
-    --color-blue-low-200: #1f293780;
-
-    --shadow-custom: 0 10px 30px -10px rgba(236, 72, 153, 0.45);
 }
 
 /* ── Base layer ──────────────────────────────────────────────────── */
 body {
-    font-family: var(--font-geist), "Quicksand", sans-serif;
-    @apply w-full min-h-screen bg-canvas text-ink antialiased;
+    font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+    @apply w-full min-h-screen bg-paper text-graphite antialiased;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
@@ -52,45 +42,6 @@ h3 {
     letter-spacing: -0.02em;
 }
 
-/* ── Reusable design utilities ───────────────────────────────────── */
-
-/* Glassmorphism surface: translucent fill, blur, hairline border and a
-   subtle top-edge highlight for a tactile, 3D feel. */
-@utility glass {
-    background-color: rgb(255 255 255 / 0.03);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgb(255 255 255 / 0.10);
-    box-shadow:
-        inset 0 1px 0 0 rgb(255 255 255 / 0.06),
-        0 1px 2px 0 rgb(0 0 0 / 0.30);
-}
-
-/* Ambient glow blob — pure CSS, GPU-cheap. Place absolutely behind a
-   focal point. Color defaults to the brand gradient. */
-@utility ambient-glow {
-    background: radial-gradient(
-        closest-side,
-        rgba(236, 72, 153, 0.22),
-        rgba(251, 113, 133, 0.10),
-        transparent
-    );
-    filter: blur(64px);
-    pointer-events: none;
-}
-
-/* The sparing brand accent: pink → rose gradient text/fill. */
-@utility text-gradient-brand {
-    background-image: linear-gradient(
-        to right,
-        var(--color-brand-pink),
-        var(--color-brand-rose)
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
 /* Respect users who prefer reduced motion. */
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -99,4 +50,74 @@ h3 {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }
+}
+
+/* ── Marketing site (editorial paper theme) ─────────────────────── */
+
+/* A faint paper grain. Inline SVG noise, ~1 KB, no network request. */
+.paper-grain {
+    background-color: var(--color-paper);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .2  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.paper-theme ::selection {
+    background: var(--color-oxblood);
+    color: var(--color-paper);
+}
+
+/* Print-style frame: a white mount with a thin edge and a soft contact shadow. */
+.print-frame {
+    background: #fbf8f1;
+    padding: clamp(0.5rem, 1.6vw, 0.9rem);
+    box-shadow:
+        0 0 0 1px rgb(29 26 21 / 0.10),
+        0 1px 1px rgb(29 26 21 / 0.06),
+        0 18px 36px -18px rgb(29 26 21 / 0.35);
+}
+
+/* Disclosure marker for the FAQ: a plus that turns into a minus. */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .faq-plus { transform: rotate(45deg); }
+
+/* Entrance: one gentle rise, once. Disabled for reduced motion above. */
+@keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.rise-2 { animation-delay: 0.12s; }
+.rise-3 { animation-delay: 0.24s; }
+
+/* Marketing headings: the dark app tightens h1-h3 globally; the condensed serif
+   needs normal spacing at small sizes. :where() keeps specificity at zero so
+   explicit tracking-* utilities on large headlines still win. */
+:where(.paper-theme) :is(h1, h2, h3) {
+    letter-spacing: 0;
+}
+
+/* Scroll reveal (components/marketing/Reveal.tsx). Hidden only when JS runs. */
+[data-reveal] {
+    transition:
+        opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html.js [data-reveal]:not([data-shown]) {
+    opacity: 0;
+    transform: translateY(18px);
+}
+@media (prefers-reduced-motion: reduce) {
+    html.js [data-reveal]:not([data-shown]) {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Editorial type details for the marketing site. */
+.paper-theme {
+    font-feature-settings: "kern", "liga";
+    hanging-punctuation: first last;
+}
+.paper-theme .font-display {
+    font-kerning: normal;
 }

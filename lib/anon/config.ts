@@ -57,7 +57,7 @@ export interface AnonConfig {
 
 export function getAnonConfig(): AnonConfig {
   return {
-    enabled: bool(process.env.ANONYMOUS_FREE_ENABLED, true),
+    enabled: bool(process.env.ANONYMOUS_FREE_ENABLED, false),
     killSwitch: bool(process.env.AI_GENERATION_KILL_SWITCH, false),
     freeLimit: Math.max(0, Math.floor(num(process.env.ANONYMOUS_FREE_LIMIT, 1))),
     windowHours: num(process.env.ANONYMOUS_FREE_WINDOW_HOURS, 24),

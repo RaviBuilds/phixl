@@ -1,42 +1,23 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.phixl.online";
+  const now = new Date();
+  const page = (path: string, priority: number, changeFrequency: "weekly" | "monthly" | "yearly") => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: now,
+    changeFrequency,
+    priority,
+  });
 
-  // Public routes only — never /dashboard or /login.
-  // Pricing and the FAQ are homepage sections, not standalone pages, so they
-  // are not listed separately (the previous /pricing and /refunds entries were
-  // 404s, which wastes crawl budget).
+  // Public, indexable pages only.
   return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/refund-policy`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
+    page("", 1.0, "weekly"),
+    page("/photo-lab", 0.9, "monthly"),
+    page("/pricing", 0.8, "monthly"),
+    page("/contact", 0.5, "yearly"),
+    page("/privacy", 0.3, "yearly"),
+    page("/terms", 0.3, "yearly"),
+    page("/refund-policy", 0.3, "yearly"),
   ];
 }

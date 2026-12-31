@@ -3,26 +3,27 @@
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 
-export async function loginAction(prevState: any, formData: FormData) {
+export async function loginAction(
+  _prevState: { error: string | null },
+  formData: FormData,
+): Promise<{ error: string | null }> {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+
+  if (!email || !password) {
+    return { error: "Enter your email and password." };
+  }
+
   try {
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
-
-    //initialize the supabase connection
-
     const supabase = await createClient();
-
-    //attempt to login
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
-      return { error: error.message };
+      // One message for every failure so the form can't be used to discover
+      // which e-mail addresses have accounts.
+      return { error: "That email and password don't match." };
     }
-  } catch (error) {
-    return { error: "Unexpected error occured" };
+  } catch {
+    return { error: "Something went wrong. Please try again." };
   }
   redirect("/dashboard");
 }

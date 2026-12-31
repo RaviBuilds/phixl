@@ -1,89 +1,92 @@
-# 📸 AI Image Restorer | Senior-Level Next.js SaaS
+# Phixl AI
 
-A high-performance, full-stack Image Restoration application built with the **Next.js 15 App Router**, **Supabase**, and **Replicate AI**. This project demonstrates a "Server-First" architecture, moving heavy logic and sensitive API keys away from the client to provide a secure, snappy user experience.
+Photo restoration for old family pictures.
 
----
+- **Photo Lab** (`/photo-lab`): free, client-only editing (auto-fix, colour, tone, crop, export). The photo is processed in the browser and is never uploaded. A test (`tests/lab-no-network.test.ts`) fails the build if network code appears in the Lab.
+- **AI restoration** (`/dashboard`): signed-in users spend credits on a server-side model chain (damage repair, face enhancement, colourisation) running on Replicate.
+- **Credits and payments**: Razorpay checkout for two packs (15 for $2.99, 50 for $7.99). New accounts start with 3 free (watermarked) restorations.
 
-## 🏗️ Technical Architecture
+## Stack
 
-This application is designed to mimic a professional-grade production environment. It prioritizes security, SEO, and performance by leveraging modern React patterns.
+Next.js 16 (App Router, Turbopack) · React 19 · Tailwind CSS 4 · Supabase (Auth, Postgres, Storage) · Replicate · Razorpay · deployed on Vercel.
 
-### 🛡️ Security First (Server-Side Logic)
+> Next.js 16 has breaking changes from earlier versions. Read the guides in `node_modules/next/dist/docs/` before changing framework-level code (see `AGENTS.md`).
 
-Unlike standard React SPAs, this app uses **Next.js Server Actions** to interact with the Replicate API. This ensures that:
+## Getting started
 
-- **API Keys:** Your `REPLICATE_API_TOKEN` never touches the browser.
-- **Database:** Credits and user data are mutated via secure server-side functions, preventing client-side spoofing.
-- **Bundle Size:** Complex logic stays on the server, keeping the JavaScript sent to the user minimal.
-
-### ⚡ Performance & UX
-
-- **Component Splitting:** The landing page is a **Server Component** by default. Interactive elements like the "Before/After" slider are isolated into `"use client"` components.
-- **Streaming & Suspense:** Utilizing `loading.tsx` to provide instant skeleton states while the AI model processes images.
-- **Optimistic UI:** Using React hooks to handle form states during image uploads.
-
----
-
-## 🛠️ Tech Stack
-
-| Layer          | Technology                      |
-| :------------- | :------------------------------ |
-| **Framework**  | Next.js 15 (App Router)         |
-| **Auth & DB**  | Supabase (PostgreSQL + GoTrue)  |
-| **AI Engine**  | Replicate (GFPGAN / CodeFormer) |
-| **Styling**    | Tailwind CSS                    |
-| **Deployment** | Vercel                          |
-
----
-
-## 📅 Roadmap: The 5-Day Build
-
-### Day 1: The Component Split
-
-- Refactored React JSX into the Next.js `/app` directory.
-- Implemented **Server Components** for SEO-critical content.
-- Created a high-performance "Before/After" image comparison tool as a **Client Component**.
-
-### Day 2: Supabase Integration
-
-- Configured **Supabase Auth** for secure user login.
-- Set up a PostgreSQL schema to track user credits.
-- Implemented **Server Actions** to handle database mutations without a traditional REST API.
-
-### Day 3 & 4: The AI Pipeline
-
-- Integrated **Replicate API** for image restoration.
-- Built the `restoreImage` Server Action to handle file uploads and AI processing securely.
-- Implemented error handling and state management for the image generation lifecycle.
-
-### Day 5: Polish & Deployment
-
-- Added `loading.tsx` for skeleton loading states.
-- Optimized images using `next/image` for LCP (Largest Contentful Paint) improvements.
-- Deployed to **Vercel** with automated CI/CD.
-
----
-
-## 🚀 Getting Started
-
-### 1. Prerequisites
-
-- Node.js 18.x or later
-- A Supabase account
-- A Replicate API token
-
-### 2. Environment Variables
-
-Create a `.env.local` file in the root directory:
-
-```env
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-
-# Replicate AI
-REPLICATE_API_TOKEN=your_replicate_token
-
-# Deployment
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+```bash
+npm install
+cp .env.example .env.local   # then fill it in
+npm run dev                  # http://localhost:3000
 ```
+
+Useful scripts: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
+
+You also need to run the SQL in `supabase/migrations/` against your Supabase project (see **Database** below). The marketing pages and the Photo Lab work without any environment variables; sign-in, credits, payments and AI restoration do not.
+
+## How it is organised
+
+```
+app/
+  (marketing)/   public site, statically rendered (home, photo-lab, pricing, legal, contact)
+  (app)/         account pages and dashboard (login, register, password reset, dashboard), rendered per request
+  api/           Razorpay webhook, auth callback, cron sweep, optional guest-AI endpoints
+actions/         server actions (restore, checkout, delete, auth)
+components/
+  site/ marketing/   site header/footer and shared editorial pieces
+  home/              homepage interactions (loupe, specimen, drop-anywhere)
+  auth/ dashboard/   account forms and dashboard navigation
+  lab/               Photo Lab UI
+lib/
+  lab/               pixel operations, worker, handoff (NO network; enforced by a test)
+  credits.ts payments.ts safeFetch.ts storagePaths.ts safeRedirect.ts   security-critical helpers (unit tested)
+  site.ts            prices and facts shown on the marketing pages
+supabase/migrations/ SQL (apply in order)
+tests/               node:test suites
+```
+
+## Money and credits (how it is kept safe)
+
+All balance changes happen in Postgres through `SECURITY DEFINER` functions that only the server (`service_role`) may call. Browsers can read their own rows but cannot write credits, payments or the ledger.
+
+| Step | Function | Guarantee |
+| --- | --- | --- |
+| Start a restoration | `reserve_job` | Atomically spends one credit (free credits first) and opens a job. |
+| Success | `settle_job` | The credit stays spent. |
+| Failure or timeout | `refund_job` / `sweep_stale_jobs` | The credit is returned exactly once. |
+| Create checkout | `create_payment_order` | Price and credits come from `credit_packages`, not the browser. |
+| Payment captured | `grant_purchase` | Credits are granted once per order, only if amount and currency match. The webhook and the post-checkout verify call the same function. |
+
+The watermark follows the credit used: free credit means watermarked, paid credit means clean.
+
+## Database
+
+Apply, in order, in the Supabase SQL editor (back up first):
+
+1. `supabase/migrations/20261230_secure_credit_core.sql`: ledger, jobs, packs, payments, atomic functions, and write-lockdown on money tables. Safe to re-run.
+2. `supabase/migrations/20260930_anonymous_free_restoration.sql`: only if you enable guest AI (`ANONYMOUS_FREE_ENABLED=true`).
+
+Storage buckets used: `restoration_images` (originals, deleted after each run) and `restored_images` (results). The app uses signed URLs everywhere, so both can be private.
+
+## Tests
+
+`npm test` runs everything in `tests/`:
+
+- `credit-core.test.ts` runs the real migration on an in-process Postgres (pglite) and attacks it: replayed purchases, wrong amounts, double refunds, a browser trying to edit credits.
+- `security-helpers.test.ts`: Razorpay signatures, webhook parsing, path ownership, result-host allow-list, OAuth redirect validation.
+- `lab-ops.test.ts`, `lab-no-network.test.ts`: Photo Lab pixel maths and the "never uploaded" guarantee.
+- `anon-gates.test.ts`: guest-AI caps (only relevant if you enable it).
+
+pglite is a single connection, so these tests prove the state machine and permissions, not lock timing under true concurrency.
+
+## Design system
+
+Editorial "archive" look across the whole product: warm paper, a serif display face (Instrument Serif), hairline rules, print-style photo mounts, and one accent colour (oxblood). Tokens live in `app/globals.css` (`paper`, `graphite`, `rule`, `oxblood`, `darkroom`). See `DESIGN.md`.
+
+Things that need your accounts (Supabase, Razorpay, Vercel, Replicate) are listed in `OWNER_TASKS.md`.
+
+## Operations
+
+- Security headers are set in `next.config.ts`. The Content-Security-Policy ships as **Report-Only**; after one real checkout and sign-in with no console violations, rename it to enforce.
+- `vercel.json` schedules `/api/cron/sweep` daily (refunds stuck jobs, deletes stale uploads). It needs `CRON_SECRET`.
+- Do not run production migrations from CI or an assistant; run them yourself in the Supabase SQL editor.

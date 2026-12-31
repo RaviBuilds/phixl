@@ -2,19 +2,16 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Phixl AI | Historical Photo Restoration",
+    name: "Phixl AI | Photo Restoration",
     short_name: "Phixl AI",
-    description: "Restore old, faded and damaged photos with AI.",
+    description: "Restore old, faded and damaged family photos.",
     start_url: "/",
-    display: "standalone", // Hides the browser UI when installed on a phone
-    background_color: "#050a14",
-    theme_color: "#c20074", // Your red-brand color
+    display: "standalone",
+    background_color: "#f5f0e6",
+    theme_color: "#7b2230",
     icons: [
-      {
-        src: "/favicon.ico", // Make sure you have a favicon in your public/ folder!
-        sizes: "any",
-        type: "image/x-icon",
-      },
+      { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
+      { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png" },
     ],
   };
 }
